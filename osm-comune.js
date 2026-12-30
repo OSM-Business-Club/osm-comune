@@ -269,7 +269,7 @@ async function accessoOsmInviaReset(email) {
   }
 }
 
-/* Aggiunge sotto al pulsante di accesso il link "Password dimenticata?" */
+/* Aggiunge sotto al pulsante di accesso il link "Password dimenticata?" e quello all'informativa privacy di chi usa i portali */
 function accessoOsmAggiungiLinkReset(idInputEmail, elementoDopo) {
   if (!elementoDopo || document.getElementById('accesso-osm-reset')) return;
   const box = document.createElement('div');
@@ -289,7 +289,14 @@ function accessoOsmAggiungiLinkReset(idInputEmail, elementoDopo) {
     const errore = await accessoOsmInviaReset(email);
     msg.textContent = errore || ('Se ' + email + ' è registrata, riceverai a breve un\'email con il link per scegliere una nuova password (controlla anche lo spam). La nuova password varrà per tutti i portali OSM.');
   };
+  const privacy = document.createElement('a');
+  privacy.href = 'https://osm-business-club.github.io/portali-osm/privacy.html';
+  privacy.target = '_blank';
+  privacy.rel = 'noopener';
+  privacy.textContent = 'Privacy';
+  privacy.style.cssText = link.style.cssText + 'margin-left:14px;';
   box.appendChild(link);
+  box.appendChild(privacy);
   box.appendChild(msg);
   elementoDopo.insertAdjacentElement('afterend', box);
 }
