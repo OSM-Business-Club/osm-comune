@@ -213,9 +213,24 @@ async function accessoOsmLogout() {
   try { await _fbAuth.signOut(); } catch (e) {}
 }
 
+/* I clienti non entrano MAI nei portali interni. Chi ha un accesso da cliente (Area clienti MBS Manager)
+   non può diventare un utente dei portali: qui vedrebbe i dati di tutte le aziende.
+   Restituisce '' se l'email va bene, altrimenti il messaggio da mostrare. */
+async function accessoOsmBloccoCliente(email) {
+  try {
+    const s = await db.collection('mbsm-titolari-accessi').doc((email || '').trim().toLowerCase()).get();
+    if (s.exists && (s.data().aziende || []).length) return 'Questa email è di un cliente di MBS Manager: entra solo nell\'Area clienti. Per lo staff usa un\'altra email.';
+    return '';
+  } catch (e) {
+    return 'Non riesco a controllare se questa email è di un cliente, quindi non creo l\'account. Controlla la connessione e riprova.';
+  }
+}
+
 /* Crea l'account di accesso di un'altra persona.
    Restituisce { ok: true, giaEsistente: bool } oppure { ok: false, messaggio } */
 async function accessoOsmCreaAccount(email, password) {
+  const blocco = await accessoOsmBloccoCliente(email);
+  if (blocco) return { ok: false, messaggio: blocco };
   try {
     await _authSecondaria().createUserWithEmailAndPassword(email, password);
     await _authSecondaria().signOut();
